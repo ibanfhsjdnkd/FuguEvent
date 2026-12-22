@@ -1,0 +1,36 @@
+name: Build FuguEvent
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'FuguEvent.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Extract project
+        run: unzip -q FuguEvent.zip
+
+      - name: Build
+        run: mvn -B -f FuguEvent/pom.xml clean package
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: FuguEvent-JAR
+          path: FuguEvent/target/*.jar
+          if-no-files-found: error
