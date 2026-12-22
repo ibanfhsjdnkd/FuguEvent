@@ -16,21 +16,25 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
 
       - name: Extract project
-        run: unzip -q FuguEvent.zip
+        run: |
+          unzip -o FuguEvent.zip
+          find . -name pom.xml
 
       - name: Build
-        run: mvn -B -f FuguEvent/pom.xml clean package
+        run: |
+          POM=$(find . -name pom.xml | head -n 1)
+          test -n "$POM"
+          mvn -B -f "$POM" clean package
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: FuguEvent-JAR
-          path: FuguEvent/target/*.jar
+          path: '**/target/*.jar'
           if-no-files-found: error
